@@ -65,8 +65,17 @@ nav.hide{transform:translateY(-100%)}
 .facts svg{width:18px;height:18px;color:var(--skyd)}
 .hv{position:relative;opacity:0;animation:fade 1.1s .25s var(--ease) forwards}
 @keyframes fade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.hv .ph{border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#dde3ec}
-.hv .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.hv .ph{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#dde3ec}
+.hv .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;transform:translateX(-100%);transition:transform .8s var(--ease)}
+.hv .ph img.on{transform:none}
+.sn{position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:2}
+.sn button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px -6px rgba(15,27,45,.4);transition:background .2s,transform .12s var(--ease)}
+.sn button:hover{background:#fff}
+.sn button:active{transform:scale(.94)}
+.sn svg{width:18px;height:18px}
+.dots{position:absolute;top:34px;left:20px;display:flex;gap:6px;z-index:2}
+.dots i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:width .3s var(--ease),background .3s}
+.dots i.on{width:22px;background:#fff}
 .flow{position:absolute;left:-28px;bottom:36px;background:#fff;border-radius:20px;padding:18px 20px;width:min(300px,82%);box-shadow:0 24px 60px -20px rgba(15,27,45,.35)}
 .flow b{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:10px}
 .cell{display:flex;align-items:center;gap:14px}
@@ -300,7 +309,20 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
       </div>
     </div>
     <div class="hv">
-      <div class="ph"><img src="https://parlixenergie.nl/wp-content/uploads/2026/04/image0-scaled.jpeg" alt="Sigenergy thuisbatterij en omvormer, geïnstalleerd door ParliX Energie"></div>
+      <div class="ph" id="slides" aria-roledescription="carousel" aria-label="Foto's van projecten">
+        <img class="on" src="https://parlixenergie.nl/wp-content/uploads/2026/04/image0-scaled.jpeg" alt="Sigenergy thuisbatterij en omvormer, geïnstalleerd door ParliX Energie">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/10/IMG_5175-scaled.jpeg" alt="Hyxi Halo 9 kWh thuisbatterij in Leiderdorp">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/10/aan-de-muur.jpeg" alt="Sigenergy omvormer aan de muur in Lisserbroek" style="object-position:50% 40%">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/10/IMG_5150-scaled.jpeg" alt="Nieuwe ABB meterkast in Hillegom">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/10/halo4.jpeg" alt="Hyxi Halo 6 kWh in Lisse">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/05/IMG_3592-scaled.jpeg" alt="Hyxi all-in-one in Lisse">
+        <img src="https://parlixenergie.nl/wp-content/uploads/2026/10/opbouw-batterijen-hyxi.jpeg" alt="Sigenergy systeem in Voorschoten">
+        <div class="dots" aria-hidden="true"></div>
+        <div class="sn">
+          <button type="button" id="sPrev" aria-label="Vorige foto"><svg viewBox="0 0 20 20" fill="none"><path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" id="sNext" aria-label="Volgende foto"><svg viewBox="0 0 20 20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
       <div class="flow" aria-hidden="true">
         <b>Zo werkt een thuisbatterij</b>
         <div class="cell">
@@ -585,6 +607,21 @@ const mb=$('#mbar'),chk=$('#check'),res=$('#res');let inChk=false,resVis=false;
 const upd=()=>mb.classList.toggle('on',inChk&&!resVis);
 new IntersectionObserver(([e])=>{inChk=e.isIntersecting;upd()},{threshold:0}).observe(chk);
 new IntersectionObserver(([e])=>{resVis=e.isIntersecting;upd()},{threshold:.25}).observe(res);
+
+/* hero slideshow: elke 5 sec verder, pijltjes om zelf te bladeren */
+const sl=$$('#slides img'),dw=$('#slides .dots');let si=0,stimer;
+sl.forEach((_,i)=>{const d=document.createElement('i');if(!i)d.className='on';dw.appendChild(d)});
+const dots=[...dw.children];
+/* dir 1: huidige foto schuift naar links weg, nieuwe komt van rechts in beeld; dir -1 andersom */
+function show(i,dir){const n=(i+sl.length)%sl.length;if(n===si)return;const a=sl[si],b=sl[n];
+  b.style.transition='none';b.style.transform=`translateX(${100*dir}%)`;b.offsetWidth;
+  b.style.transition='';b.style.transform='';b.classList.add('on');
+  a.classList.remove('on');a.style.transform=`translateX(${-100*dir}%)`;
+  si=n;dots.forEach((d,j)=>d.classList.toggle('on',j===si))}
+function auto(){clearInterval(stimer);stimer=setInterval(()=>show(si+1,1),5000)}
+$('#sPrev').onclick=()=>{show(si-1,-1);auto()};
+$('#sNext').onclick=()=>{show(si+1,1);auto()};
+auto();
 
 /* product tabs */
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));const z=b.dataset.t==='zak';$('#cardsP').hidden=z;$('#cardsZ').hidden=!z});
