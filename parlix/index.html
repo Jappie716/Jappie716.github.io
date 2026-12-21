@@ -206,14 +206,14 @@ details.ass summary{cursor:pointer;font-weight:600}
 html.noscroll,html.noscroll body{overflow:hidden}
 .calm{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,27,45,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .calm.on{display:flex;animation:calF .25s ease}
-.cal-box{width:min(1240px,100%);height:min(1040px,100%);display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:calU .35s var(--ease)}
+.cal-box{max-width:100%;max-height:100%;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:calU .35s var(--ease)}
 .cal-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 14px 10px 20px;background:var(--ink);color:#fff;border-bottom:4px solid var(--sun)}
 .cal-hd b{font-size:17px}
 .cal-hd small{font-size:13px;opacity:.75;margin-left:10px}
 .cal-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer;transition:background .2s}
 .cal-x:hover{background:rgba(255,255,255,.25)}
-.cal-bd{flex:1;position:relative;min-height:0}
-.cal-bd iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+.cal-bd{flex:none;position:relative;overflow:hidden;width:calc(var(--cw)*var(--cs));height:calc(var(--ch)*var(--cs))}
+.cal-bd iframe{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transform:scale(var(--cs));transform-origin:0 0;border:0;opacity:0;transition:opacity .3s}
 .cal-bd.ok iframe{opacity:1}
 .cal-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--ink2);font-weight:600}
 .cal-ld i{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--sun);animation:calS .8s linear infinite}
@@ -221,7 +221,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 @keyframes calF{from{opacity:0}}
 @keyframes calU{from{opacity:0;transform:translateY(24px) scale(.98)}}
 @keyframes calS{to{transform:rotate(360deg)}}
-@media(max-width:640px){.calm{padding:0}.cal-box{width:100%;height:100%;border-radius:0}.cal-hd{padding:10px 12px 10px 16px}.cal-hd small{display:block;margin-left:0}}
+@media(max-width:640px){.calm{padding:0}.cal-box{width:100%;height:100%;border-radius:0}.cal-bd{flex:1;width:100%;height:auto}.cal-bd iframe{width:100%;height:100%;transform:none}.cal-hd{padding:10px 12px 10px 16px}.cal-hd small{display:block;margin-left:0}}
 .wf{margin-top:14px;padding:14px 16px;border-radius:14px;background:#FFF6D6;font-size:14.5px;line-height:1.45}
 .wf a{font-weight:700}
 
@@ -667,6 +667,9 @@ const CFG={
   web3formsKey:'7d83f121-4eb7-4cf9-99dd-1b0df701b254',
   /* Calendly-link voor het adviesgesprek (opent als pop-up op de pagina) */
   calendly:'https://calendly.com/parlixenergie-info/new-meeting-1',
+  /* maat van de agenda in pixels (breedte, hoogte). Het venster schaalt deze maat mee met het scherm.
+     Te veel wit links en rechts: breedte kleiner. Agenda valt eraf: breedte groter. */
+  calSize:[900,720],
   /* Rekenwaarden besparingscheck */
   stroomprijs:0.28,        // euro per kWh
   teruglevering:0.05,      // euro per kWh na einde saldering (2027)
@@ -806,7 +809,15 @@ function openCal(){
   const fr=document.createElement('iframe');fr.title='Kies een moment voor je adviesgesprek';
   fr.src=CFG.calendly+(CFG.calendly.includes('?')?'&':'?')+q;fr.onload=()=>calB.classList.add('ok');
   calB.classList.remove('ok');calB.appendChild(fr);
-  calM.classList.add('on');document.documentElement.classList.add('noscroll');$('#calX').focus()}
+  calM.classList.add('on');document.documentElement.classList.add('noscroll');calH=CFG.calSize[1];fitCal();$('#calX').focus()}
+let calH=0;
+function fitCal(){if(!calM.classList.contains('on'))return;const [w]=CFG.calSize,hd=$('.cal-hd').offsetHeight;
+  const s=Math.min((innerWidth-32)/w,(innerHeight-32-hd)/calH,1.35);
+  calB.style.setProperty('--cw',w+'px');calB.style.setProperty('--ch',calH+'px');calB.style.setProperty('--cs',s.toFixed(3))}
+addEventListener('resize',fitCal);
+/* Calendly meldt hoe hoog de agenda echt is: het venster past zich daarop aan */
+addEventListener('message',e=>{if(!/calendly\.com$/.test(new URL(e.origin||'http://x').hostname))return;
+  const d=e.data;if(d&&d.event==='calendly.page_height'){const v=parseInt(d.payload&&d.payload.height);if(v>300){calH=v;fitCal()}}});
 function closeCal(){calM.classList.remove('on');document.documentElement.classList.remove('noscroll');calB.innerHTML=''}
 $('#calX').onclick=closeCal;
 calM.onclick=e=>{if(e.target===calM)closeCal()};
