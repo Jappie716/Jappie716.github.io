@@ -200,6 +200,28 @@ details.ass summary{cursor:pointer;font-weight:600}
 .lead-f .err{font-size:13.5px;color:#B3362D;font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .done .btn{margin-top:14px}
+.req2{display:grid;gap:10px;margin-top:4px}
+.req2 .btn{width:100%;justify-content:center}
+.req2-h{font-size:13px;color:var(--ink2);margin-top:10px}
+html.noscroll,html.noscroll body{overflow:hidden}
+.calm{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,27,45,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.calm.on{display:flex;animation:calF .25s ease}
+.cal-box{width:min(960px,100%);height:min(780px,100%);display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:calU .35s var(--ease)}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:var(--ink);color:#fff;border-bottom:4px solid var(--sun)}
+.cal-hd b{font-size:18px;display:block}
+.cal-hd small{font-size:13px;opacity:.75}
+.cal-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer;transition:background .2s}
+.cal-x:hover{background:rgba(255,255,255,.25)}
+.cal-bd{flex:1;position:relative;min-height:0}
+.cal-bd iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+.cal-bd.ok iframe{opacity:1}
+.cal-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--ink2);font-weight:600}
+.cal-ld i{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--sun);animation:calS .8s linear infinite}
+.cal-bd.ok .cal-ld{display:none}
+@keyframes calF{from{opacity:0}}
+@keyframes calU{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@keyframes calS{to{transform:rotate(360deg)}}
+@media(max-width:640px){.calm{padding:0}.cal-box{width:100%;height:100%;border-radius:0}.cal-hd{padding:12px 16px}}
 .wf{margin-top:14px;padding:14px 16px;border-radius:14px;background:#FFF6D6;font-size:14.5px;line-height:1.45}
 .wf a{font-weight:700}
 
@@ -481,15 +503,15 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
         <form class="lead-f" id="form" novalidate>
           <div class="prog"><span id="stpT">Stap 1 van 3</span><i><b class="on"></b><b></b><b></b></i></div>
           <div class="stp on" data-s="1">
-            <h4>Wat wil je aanvragen?</h4>
-            <div class="seg" data-k="req">
-              <button type="button" aria-pressed="true" data-v="Offerte">Een offerte</button>
-              <button type="button" aria-pressed="false" data-v="Adviesgesprek">Een adviesgesprek</button>
+            <h4>Wat wil je?</h4>
+            <div class="req2">
+              <button class="btn btn-ink" type="button" data-next>Een offerte aanvragen</button>
+              <button class="btn btn-line" type="button" id="reqCal">Direct een adviesgesprek inplannen</button>
             </div>
-            <div class="nav2"><button class="btn btn-ink" type="button" data-next>Volgende</button></div>
+            <p class="req2-h">Voor een adviesgesprek kies je meteen een moment in de agenda.</p>
           </div>
           <div class="stp" data-s="2">
-            <h4>Hoe kan Frank je bereiken?</h4>
+            <h4>Hoe kunnen we je bereiken?</h4>
             <input name="n" placeholder="Je naam" autocomplete="name" required>
             <input name="e" type="email" placeholder="E-mailadres" autocomplete="email" required>
             <input name="t" type="tel" placeholder="Telefoon (optioneel)" autocomplete="tel">
@@ -505,8 +527,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
           <p class="err" id="ferr" hidden></p>
           <label class="hp" aria-hidden="true">Laat leeg <input type="checkbox" name="botcheck" tabindex="-1"></label>
         </form>
-        <div class="done" id="done"><span id="doneT">Dank je. Je aanvraag en je antwoorden zijn bij Frank binnen. Hij neemt contact met je op.</span>
-          <button class="btn btn-ink" type="button" id="doneCal" hidden>Kies direct een moment voor je gesprek</button></div>
+        <div class="done" id="done"><span id="doneT">Dank je. Je aanvraag en je antwoorden zijn binnen. We nemen zo snel mogelijk contact met je op.</span></div>
         <p class="fine">Indicatie, geen offerte. De vanaf-prijzen zijn de prijzen van ParliX incl. btw, exclusief standaard installatie. ParliX rekent je eigen situatie exact door.</p>
         <details class="ass"><summary>Rekenaannames aanpassen</summary>
           <div class="asr">
@@ -552,7 +573,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
     <div class="duo2">
       <div class="wfb" id="warmtefonds">
         <h3>Liever in termijnen betalen?</h3>
-        <p>Je thuisbatterij hoef je niet in één keer te betalen. Via het Warmtefonds kun je de aanschaf in termijnen financieren. Frank legt je graag uit hoe dat werkt.</p>
+        <p>Je thuisbatterij hoef je niet in één keer te betalen. Via het Warmtefonds kun je de aanschaf in termijnen financieren. We leggen je graag uit hoe dat werkt.</p>
         <a class="btn btn-ink" href="https://parlixenergie.nl/warmtefonds/">Lees over het Warmtefonds</a>
       </div>
       <a class="zk" href="https://parlixenergie.nl/zakelijk/">
@@ -626,6 +647,13 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
   </div>
 </footer>
 
+<div class="calm" id="calM" role="dialog" aria-modal="true" aria-labelledby="calT">
+  <div class="cal-box">
+    <div class="cal-hd"><div><b id="calT">Plan je adviesgesprek</b><small>Kies een dag en tijd die jou uitkomt</small></div>
+      <button class="cal-x" id="calX" type="button" aria-label="Sluiten">&times;</button></div>
+    <div class="cal-bd" id="calB"></div>
+  </div>
+</div>
 <script>
 /* ================================================================
    INSTELLINGEN: hier pas je prijzen, producten en rekenwaarden aan.
@@ -740,7 +768,9 @@ function summary(f){const w={backup:'stroom bij een storing',ev:'elektrische aut
     'Naam: '+f.n.value,'E-mail: '+f.e.value,'Telefoon: '+(f.t.value||'-'),
     'Adres: '+f.p.value+' '+f.h.value+(f.pl.value?', '+f.pl.value:''),
     'Opmerking: '+(f.m.value||'-'),'',
-    'Antwoorden besparingscheck',
+    checkTxt()].join('\n')}
+function checkTxt(){const w={backup:'stroom bij een storing',ev:'elektrische auto laden',budget:'zo voordelig mogelijk'};
+  return ['Antwoorden besparingscheck',
     'Voor: '+(st.who==='zakelijk'?'bedrijf':'thuis'),
     'Zonnepanelen: '+last.panelen,
     'Jaarverbruik: '+last.verbruik.toLocaleString('nl-NL')+' kWh',
@@ -762,20 +792,27 @@ form.onsubmit=async e=>{e.preventDefault();if(!valid(3))return;const f=form,txt=
       ferr.textContent='Versturen lukte niet. Probeer het opnieuw of mail naar '+CFG.email+'.';return}
   }else{
     location.href='mailto:'+CFG.email+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt);
-    $('#doneT').textContent='Je e-mailprogramma opent met je aanvraag en al je antwoorden erin. Klik daar op versturen, dan komt hij bij Frank binnen.';
+    $('#doneT').textContent='Je e-mailprogramma opent met je aanvraag en al je antwoorden erin. Klik daar op versturen, dan komt hij bij ons binnen.';
   }
-  f.style.display='none';$('#done').style.display='block';
-  if(st.req==='Adviesgesprek')$('#doneCal').hidden=false};
+  f.style.display='none';$('#done').style.display='block';};
 
-/* adviesgesprek: Calendly als pop-up, alleen geladen als iemand erop klikt */
-let calP;
-function loadCal(){return calP||(calP=new Promise((ok,no)=>{
-  const l=document.createElement('link');l.rel='stylesheet';l.href='https://assets.calendly.com/assets/external/widget.css';document.head.appendChild(l);
-  const s=document.createElement('script');s.src='https://assets.calendly.com/assets/external/widget.js';s.onload=ok;s.onerror=()=>{calP=null;no()};document.head.appendChild(s)}))}
-function openCal(prefill){loadCal().then(()=>Calendly.initPopupWidget({url:CFG.calendly,prefill:prefill||{}}))
-  .catch(()=>window.open(CFG.calendly,'_blank','noopener'))}
+/* adviesgesprek: Calendly in een eigen venster, alles in beeld, pagina erachter scrolt niet mee */
+const calM=$('#calM'),calB=$('#calB');
+function openCal(){
+  const q=new URLSearchParams({embed_type:'Inline',embed_domain:location.hostname||'parlixenergie.nl',
+    hide_event_type_details:'1',hide_gdpr_banner:'1',
+    background_color:'ffffff',text_color:'0f1b2d',primary_color:'0f1b2d',a1:checkTxt()});
+  calB.innerHTML='<div class="cal-ld"><i></i>Agenda laden...</div>';
+  const fr=document.createElement('iframe');fr.title='Kies een moment voor je adviesgesprek';
+  fr.src=CFG.calendly+(CFG.calendly.includes('?')?'&':'?')+q;fr.onload=()=>calB.classList.add('ok');
+  calB.classList.remove('ok');calB.appendChild(fr);
+  calM.classList.add('on');document.documentElement.classList.add('noscroll');$('#calX').focus()}
+function closeCal(){calM.classList.remove('on');document.documentElement.classList.remove('noscroll');calB.innerHTML=''}
+$('#calX').onclick=closeCal;
+calM.onclick=e=>{if(e.target===calM)closeCal()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&calM.classList.contains('on'))closeCal()});
 $$('[data-cal]').forEach(a=>{a.href=CFG.calendly;a.onclick=e=>{e.preventDefault();$('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded',false);openCal()}});
-$('#doneCal').onclick=()=>openCal({name:form.n.value,email:form.e.value,customAnswers:{a1:summary(form)}});
+$('#reqCal').onclick=openCal;
 calc();
 
 /* mobile result bar */
