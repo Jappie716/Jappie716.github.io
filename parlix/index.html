@@ -198,6 +198,8 @@ details.ass summary{cursor:pointer;font-weight:600}
 .lead-f .nav2{display:flex;gap:8px;margin-top:4px}
 .res .lead-f .nav2 .btn{margin-top:0;flex:1}
 .lead-f .err{font-size:13.5px;color:#B3362D;font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done .btn{margin-top:14px}
 .wf{margin-top:14px;padding:14px 16px;border-radius:14px;background:#FFF6D6;font-size:14.5px;line-height:1.45}
 .wf a{font-weight:700}
 
@@ -356,7 +358,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
       <a href="#systemen">Thuisbatterijen</a>
       <a href="#projecten">Projecten</a>
       <a href="#over">Over ons en contact</a>
-      <a class="btn btn-ink" href="#contact">Adviesgesprek</a>
+      <a class="btn btn-ink" href="https://calendly.com/parlixenergie-info/new-meeting-1" data-cal>Adviesgesprek</a>
     </div>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
@@ -370,7 +372,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
       <p class="lead">Thuisbatterijen van Sigenergy, Hyxi en Anker SOLIX voor je woning. Eerlijk advies, levering en installatie in één hand, door een gecertificeerd installateur uit Lisse.</p>
       <div class="acts">
         <a class="btn btn-ink" href="#check">Doe de besparingscheck <svg viewBox="0 0 20 20" fill="none"><path d="M5 10h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="btn btn-line" href="#contact">Plan een adviesgesprek</a>
+        <a class="btn btn-line" href="https://calendly.com/parlixenergie-info/new-meeting-1" data-cal>Plan een adviesgesprek</a>
       </div>
       <div class="facts">
         <span><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Gecertificeerd elektricien</span>
@@ -501,8 +503,10 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
             <div class="nav2"><button class="btn btn-line" type="button" data-back>Terug</button><button class="btn btn-ink" type="submit">Verstuur naar ParliX</button></div>
           </div>
           <p class="err" id="ferr" hidden></p>
+          <label class="hp" aria-hidden="true">Laat leeg <input type="checkbox" name="botcheck" tabindex="-1"></label>
         </form>
-        <div class="done" id="done">Dank je. Je aanvraag en je antwoorden zijn bij Frank binnen. Hij neemt contact met je op.</div>
+        <div class="done" id="done"><span id="doneT">Dank je. Je aanvraag en je antwoorden zijn bij Frank binnen. Hij neemt contact met je op.</span>
+          <button class="btn btn-ink" type="button" id="doneCal" hidden>Kies direct een moment voor je gesprek</button></div>
         <p class="fine">Indicatie, geen offerte. De vanaf-prijzen zijn de prijzen van ParliX incl. btw, exclusief standaard installatie. ParliX rekent je eigen situatie exact door.</p>
         <details class="ass"><summary>Rekenaannames aanpassen</summary>
           <div class="asr">
@@ -594,7 +598,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
         <div><small>Bereikbaar</small>Ma t/m vr 9.00 tot 17.00</div>
       </div>
       <div class="acts" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
-        <a class="btn" style="background:var(--sky);color:var(--ink)" href="https://parlixenergie.nl/adviesgesprek/">Plan een adviesgesprek</a>
+        <a class="btn" style="background:var(--sky);color:var(--ink)" href="https://calendly.com/parlixenergie-info/new-meeting-1" data-cal>Plan een adviesgesprek</a>
         <a class="btn" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="#check">Doe de besparingscheck</a>
       </div>
     </div>
@@ -629,9 +633,12 @@ footer .cp{grid-column:1/-1;border-top:1px solid #1E2B40;padding-top:22px;font-s
 const CFG={
   /* Waar aanvragen uit de besparingscheck heen gaan */
   email:'info@parlixenergie.nl',
-  /* Optioneel: adres van een formulierdienst (bijv. Formspree of Web3Forms).
-     Leeg = de aanvraag opent in het e-mailprogramma van de bezoeker, met alle antwoorden erin. */
-  formEndpoint:'',
+  /* Web3Forms access key: maak hem gratis aan op web3forms.com met info@parlixenergie.nl.
+     Ingevuld = aanvragen worden in één keer verstuurd en komen in die mailbox binnen.
+     Leeg = noodoplossing: de aanvraag opent in het e-mailprogramma van de bezoeker. */
+  web3formsKey:'',
+  /* Calendly-link voor het adviesgesprek (opent als pop-up op de pagina) */
+  calendly:'https://calendly.com/parlixenergie-info/new-meeting-1',
   /* Rekenwaarden besparingscheck */
   stroomprijs:0.28,        // euro per kWh
   teruglevering:0.05,      // euro per kWh na einde saldering (2027)
@@ -743,18 +750,32 @@ function summary(f){const w={backup:'stroom bij een storing',ev:'elektrische aut
     'Geadviseerd systeem: '+last.sys
   ].join('\n')}
 form.onsubmit=async e=>{e.preventDefault();if(!valid(3))return;const f=form,txt=summary(f),btn=f.querySelector('[type=submit]');
-  if(CFG.formEndpoint){
+  if(f.botcheck.checked)return; /* spam-robot vulde het verborgen vakje in */
+  const subj='Aanvraag '+st.req.toLowerCase()+': '+f.n.value+', '+f.p.value+' '+f.h.value;
+  if(CFG.web3formsKey){
     btn.disabled=true;btn.textContent='Versturen...';
-    try{const r=await fetch(CFG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({subject:'Aanvraag via besparingscheck: '+st.req,name:f.n.value,email:f.e.value,message:txt})});
-      if(!r.ok)throw 0}
+    try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:CFG.web3formsKey,subject:subj,from_name:'Besparingscheck ParliX',
+          name:f.n.value,email:f.e.value,replyto:f.e.value,message:txt})});
+      const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0}
     catch(_){btn.disabled=false;btn.textContent='Verstuur naar ParliX';ferr.hidden=false;
       ferr.textContent='Versturen lukte niet. Probeer het opnieuw of mail naar '+CFG.email+'.';return}
   }else{
-    location.href='mailto:'+CFG.email+'?subject='+encodeURIComponent('Aanvraag via besparingscheck: '+st.req)+'&body='+encodeURIComponent(txt);
-    $('#done').textContent='Je e-mailprogramma opent met je aanvraag en al je antwoorden erin. Klik daar op versturen, dan komt hij bij Frank binnen.';
+    location.href='mailto:'+CFG.email+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt);
+    $('#doneT').textContent='Je e-mailprogramma opent met je aanvraag en al je antwoorden erin. Klik daar op versturen, dan komt hij bij Frank binnen.';
   }
-  f.style.display='none';$('#done').style.display='block'};
+  f.style.display='none';$('#done').style.display='block';
+  if(st.req==='Adviesgesprek')$('#doneCal').hidden=false};
+
+/* adviesgesprek: Calendly als pop-up, alleen geladen als iemand erop klikt */
+let calP;
+function loadCal(){return calP||(calP=new Promise((ok,no)=>{
+  const l=document.createElement('link');l.rel='stylesheet';l.href='https://assets.calendly.com/assets/external/widget.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='https://assets.calendly.com/assets/external/widget.js';s.onload=ok;s.onerror=()=>{calP=null;no()};document.head.appendChild(s)}))}
+function openCal(prefill){loadCal().then(()=>Calendly.initPopupWidget({url:CFG.calendly,prefill:prefill||{}}))
+  .catch(()=>window.open(CFG.calendly,'_blank','noopener'))}
+$$('[data-cal]').forEach(a=>{a.href=CFG.calendly;a.onclick=e=>{e.preventDefault();$('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded',false);openCal()}});
+$('#doneCal').onclick=()=>openCal({name:form.n.value,email:form.e.value,customAnswers:{a1:summary(form)}});
 calc();
 
 /* mobile result bar */
