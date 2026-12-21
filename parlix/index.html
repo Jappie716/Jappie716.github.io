@@ -668,8 +668,8 @@ const CFG={
   /* Calendly-link voor het adviesgesprek (opent als pop-up op de pagina) */
   calendly:'https://calendly.com/parlixenergie-info/new-meeting-1',
   /* maat van de agenda in pixels (breedte, hoogte). Het venster schaalt deze maat mee met het scherm.
-     Te veel wit links en rechts: breedte kleiner. Agenda valt eraf: breedte groter. */
-  calSize:[900,720],
+     Te veel wit links en rechts: breedte kleiner. Agenda valt eraf: breedte groter. Moet je scrollen: hoogte groter. Het venster blijft op elke Calendly-stap even groot. */
+  calSize:[900,780],
   /* Rekenwaarden besparingscheck */
   stroomprijs:0.28,        // euro per kWh
   teruglevering:0.05,      // euro per kWh na einde saldering (2027)
@@ -815,9 +815,6 @@ function fitCal(){if(!calM.classList.contains('on'))return;const [w]=CFG.calSize
   const s=Math.min((innerWidth-32)/w,(innerHeight-32-hd)/calH,1.35);
   calB.style.setProperty('--cw',w+'px');calB.style.setProperty('--ch',calH+'px');calB.style.setProperty('--cs',s.toFixed(3))}
 addEventListener('resize',fitCal);
-/* Calendly meldt hoe hoog de agenda echt is: het venster past zich daarop aan */
-addEventListener('message',e=>{if(!/calendly\.com$/.test(new URL(e.origin||'http://x').hostname))return;
-  const d=e.data;if(d&&d.event==='calendly.page_height'){const v=parseInt(d.payload&&d.payload.height);if(v>300){calH=v;fitCal()}}});
 function closeCal(){calM.classList.remove('on');document.documentElement.classList.remove('noscroll');calB.innerHTML=''}
 $('#calX').onclick=closeCal;
 calM.onclick=e=>{if(e.target===calM)closeCal()};
